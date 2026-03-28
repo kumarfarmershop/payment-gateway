@@ -6,14 +6,19 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import Razorpay from "razorpay";
+import { register, login, getProfile } from "./routes/auth.js";
+import { authMiddleware } from "./middleware/auth.js";
 
 dotenv.config();
 
-// Initialize Razorpay
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID || "",
-  key_secret: process.env.RAZORPAY_KEY_SECRET || "",
-});
+// Initialize Razorpay (only if credentials are provided)
+let razorpay = null;
+if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
+  razorpay = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: process.env.RAZORPAY_KEY_SECRET,
+  });
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -79,6 +84,11 @@ function verifyRazorpaySignature(orderId, paymentId, signature, secret) {
 
 // Initialize database on startup
 initDatabase();
+
+// Auth routes
+app.post("/api/auth/register", register);
+app.post("/api/auth/login", login);
+app.get("/api/auth/profile", authMiddleware, getProfile);
 
 // Step 1: Create payment endpoint
 app.post("/create-payment", async (req, res) => {
@@ -460,6 +470,10 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Payment Gateway Server running on port ${PORT}`);
   console.log(`💳 Payment Processor: Razorpay`);
+  console.log(`🔐 Auth endpoints:`);
+  console.log(`   POST /api/auth/register - Register new user`);
+  console.log(`   POST /api/auth/login - Login user`);
+  console.log(`   GET  /api/auth/profile - Get user profile (protected)`);
   console.log(`📝 API Endpoints:`);
   console.log(`   POST /create-payment - Create a new Razorpay payment order`);
   console.log(`   POST /verify-payment - Verify payment (Razorpay webhook)`);

@@ -1,0 +1,13 @@
+{
+  "orders": [],
+  "transactions": [],
+  "users": [
+    {
+      "id": "user_1774732161576_ft3e2hmhw",
+      "name": "Test User",
+      "email": "test@example.com",
+      "password": "$2b$10$GrZPOegmlZO118Q96lqcs.HmELb49z5TNGck0p3wgGlv0Wnqjirza",
+      "createdAt": "2026-03-28T21:09:21.576Z"
+    }
+  ]
+}
